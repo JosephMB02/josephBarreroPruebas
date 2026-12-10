@@ -1,276 +1,73 @@
-# Registro de Prompts — Portafolio de Pruebas
+Portafolio de Prompts - Pruebas de Software
+Repositorio: https://github.com/JosephMB02/josephBarreroPruebas.git
+1. Pruebas Unitarias (Mockito) - UsuarioServicioTest.java
+1. Crear usuario - Camino feliz
+Crea la clase de pruebas unitarias UsuarioServicioTest.java para @UsuarioServicio.java usando Mockito. Empieza con el caso de prueba del camino feliz para createUser, utilizando una estructura when-thenAnswer con un HashMap en memoria para simular la base de datos y verificar que el usuario se guarde y retorne con su ID generado.
 
-Este documento recopila los prompts reales utilizados durante esta sesión de trabajo para desarrollar, corregir y verificar el proyecto Maven de pruebas unitarias, de integración y funcionales.
+2. Crear usuario - Camino no feliz (correo existente)
+Agrega un caso de prueba unitario en UsuarioServicioTest.java para el metodo createUser cuando el correo electronico ya existe en el HashMap simulado. Comprueba que no se cree un registro duplicado y que se maneje correctamente el escenario no feliz sin alterar el tamano del HashMap.
 
-> **Nota de transparencia:** En las secciones correspondientes a archivos que ya existían en el repositorio antes de iniciar esta sesión (como el modelo `Usuario`, los DAO, los servicios base, algunos XML esperados y la primera versión de `MernCrudUsuarioFunctionalTest.java`), no se inventan prompts previos; únicamente se documentan los prompts reales utilizados y registrados en esta actividad, identificando explícitamente cuáles corresponden a **desarrollo** y cuáles a **corrección**.
+3. Borrar usuario - Camino feliz
+Agrega un caso de prueba unitario para el metodo deleteUser en el camino feliz. Registra previamente un usuario en el HashMap simulado, ejecuta deleteUser con su ID y verifica que retorne true, que el usuario sea eliminado y que disminuya el tamano del HashMap.
 
----
+4. Borrar usuario - Camino no feliz (no existe)
+Agrega un caso de prueba unitario para el metodo deleteUser cuando se intenta eliminar un usuario cuyo ID no existe en el HashMap simulado. Verifica que el metodo retorne false, que el tamano del HashMap permanezca igual y que no se ejecute deleteById en el DAO mockeado.
 
-## 1. Desarrollo de la estructura del proyecto
+5. Actualizar password - Camino feliz
+Agrega un caso de prueba unitario para el metodo updateUser en el camino feliz. Registra previamente un usuario en el HashMap simulado y actualiza su nombre y password con valores validos usando el mismo ID. Verifica que los nuevos datos se reflejen en el HashMap y que el tamano permanezca igual.
 
-### Prompt de corrección — Reorganización de la raíz del repositorio
 
-```text
-Analiza la estructura actual de mi proyecto Java Maven y corrige su organización.
 
-La maestra exige que en la raíz del repositorio estén directamente:
+6. Actualizar password - Camino no feliz (no existe)
+Agrega un caso de prueba unitario para el metodo updateUser cuando se intenta actualizar un usuario cuyo ID no existe en el HashMap simulado. Comprueba que se lance la excepcion IllegalArgumentException y que el HashMap permanezca sin modificaciones.
 
-- pom.xml
-- src/
-- .gitignore (opcional)
-- README.md (opcional)
+7. Buscar por email
+Agrega un caso de prueba unitario para el metodo findUserByEmail en el camino feliz. Busca por correo electronico a un usuario registrado previamente en el HashMap simulado y verifica que retorne el usuario correcto con todos sus datos.
 
-Actualmente mi proyecto tiene una carpeta llamada pruebas que contiene pom.xml y src.
+8. Buscar por ID
+Agrega un caso de prueba unitario para el metodo findUserById en el camino feliz. Busca por ID a un usuario registrado previamente en el HashMap simulado y verifica que retorne el usuario correcto y coincidan sus atributos.
 
-Necesito que corrijas esto para que pom.xml y src queden directamente en la raíz del repositorio, sin una carpeta adicional que los contenga.
+9. Buscar todos
+Agrega un caso de prueba unitario para el metodo findAllUsers en el camino feliz. Agrega varios usuarios al HashMap simulado y verifica que el metodo retorne una lista con todos los usuarios registrados y que el tamano coincida con los registros almacenados.
 
-Instrucciones:
-1. Conserva todo el código fuente.
-2. Conserva todas las clases Java.
-3. Conserva los archivos XML de pruebas.
-4. Conserva las dependencias del pom.xml.
-5. No dupliques carpetas.
-6. No pierdas archivos.
-7. No incluyas la carpeta target en el repositorio.
-8. Verifica que Maven pueda reconocer el proyecto desde la nueva raíz.
+2. Pruebas de Integracion (DBUnit + MySQL) - UsuarioServicioIntegrationTest.java
+Configuracion inicial y esquema de base de datos (schema.sql)
+Crea la clase UsuarioServicioIntegrationTest.java extendiendo DBTestCase para probar @UsuarioServicio.java contra la base de datos real MySQL (calidadSoftware2026) usando DAOUsuarioMySQL y DBUnit. Configura el dataset inicial usuario_dataset.xml con Juan Perez (ID 1, juan@correo.com) y Ana Lopez (ID 2, ana@correo.com), y genera en src/test/resources/schema.sql el DDL CREATE TABLE de la tabla Usuario.
 
-Al terminar, muéstrame el árbol de directorios resultante.
-```
+1. Crear un usuario (comparando XML)
+Implementa en UsuarioServicioIntegrationTest.java la prueba de integracion createUserDebeInsertarEnBaseDeDatosYRetornarUsuarioConIdGenerado(). Parte del estado inicial usuario_dataset.xml, inserta a Carlos Perez (carlos@correo.com, password789) mediante UsuarioServicio y compara la tabla real Usuario en MySQL contra el archivo esperado usuario_despues_crear.xml.
 
-**Resultado aplicado:** Se movieron `pom.xml`, `src/` y `.gitignore` desde `pruebas/` hacia la raíz `C:\Antigravity\`, se eliminó la carpeta intermedia `pruebas/` y se verificó que `target/` quedara excluida mediante `.gitignore`.
+2. Borrar usuario (comparando XML)
+Implementa en UsuarioServicioIntegrationTest.java la prueba de integracion deleteUserDebeEliminarRegistroDeBaseDeDatosCuandoIdExiste(). Parte de usuario_dataset.xml, elimina el usuario con ID 1 mediante deleteUser(1), verifica que retorne true y compara el estado final de la tabla real Usuario contra usuario_despues_borrar.xml.
 
----
+3. Actualizar password (comparando XML)
+Implementa en UsuarioServicioIntegrationTest.java la prueba de integracion updateUserDebeActualizarPasswordEnBaseDeDatos(). Parte de usuario_dataset.xml, actualiza unicamente el password de Juan Perez (ID 1) a nuevoPassword999 mediante updateUser() y compara la tabla real Usuario contra usuario_despues_actualizar.xml comprobando que ID, nombre y email permanezcan intactos.
 
-## 2. Desarrollo de clases Java
+4. Buscar por email (comparando XML)
+Implementa en UsuarioServicioIntegrationTest.java la prueba de integracion findUserByEmailDebeRetornarJuanPerezCuandoCorreoExiste(). Parte de usuario_dataset.xml, consulta el correo juan@correo.com mediante findUserByEmail() usando el DAO real en MySQL y valida sus datos contra usuario_buscar_email.xml.
 
-Las clases base del dominio y persistencia (`Usuario.java`, `IDAOUsuario.java`, `DAOUsuarioMySQL.java`, `LoginService.java` y `UsuarioServicio.java`) ya formaban parte del proyecto previo. Durante esta sesión se trabajó sobre el punto de entrada `App.java` con el siguiente prompt:
+5. Buscar todos (comparando XML)
+Implementa en UsuarioServicioIntegrationTest.java la prueba de integracion findAllUsersDebeRetornarTodosLosUsuariosDeLaBaseDeDatos(). Parte de usuario_dataset.xml, ejecuta findAllUsers() contra MySQL y compara el estado de la tabla real Usuario contra usuario_buscar_todos.xml verificando los 2 registros existentes.
 
-### Prompt de desarrollo — Inserción en base de datos desde `App.java`
+3. Pruebas Funcionales (Selenium WebDriver) - MernCrudUsuarioFunctionalTest.java
+1. Crear un usuario - Camino feliz
+Crea la clase MernCrudUsuarioFunctionalTest.java utilizando Selenium WebDriver sobre https://mern-crud-mpfr.onrender.com/. Implementa el metodo crearUsuarioCaminoFeliz() que abra el formulario Add New, registre un usuario con datos validos y correo unico, y compruebe que el nuevo registro aparezca correctamente en la tabla.
 
-```text
-Quiero hacer un insert a la base de datos, desde el main de App.java
-```
 
-**Resultado aplicado:** Se implementó el método `main` de `src/main/java/com/fca/calidad/App.java` instanciando `DAOUsuarioMySQL` y `UsuarioServicio` para ejecutar `createUser(...)`, mostrando en consola el `id` generado en MySQL y manejando posibles errores de conexión/SQL.
 
----
+2. Crear usuario - Camino no feliz con correo repetido
+Agrega en MernCrudUsuarioFunctionalTest.java el metodo crearUsuarioConCorreoRepetido() utilizando Selenium WebDriver. Registra primero un usuario valido, intenta crear un segundo usuario utilizando exactamente el mismo correo electronico y comprueba que la aplicacion muestre el mensaje de error y no duplique el registro en la tabla.
 
-## 3. Desarrollo de pruebas unitarias con Mockito
+3. Actualizar usuario - Camino feliz
+Agrega en MernCrudUsuarioFunctionalTest.java el metodo actualizarUsuarioCaminoFeliz() utilizando Selenium WebDriver. Localiza un usuario existente en la tabla, abre la opcion Edit, modifica sus datos con informacion valida y comprueba que los cambios se guarden y se reflejen en la tabla.
 
-### Prompt de desarrollo — Creación inicial con `when-thenAnswer` y `HashMap`
+4. Actualizar usuario - Camino no feliz (correo invalido, formato incorrecto)
+Agrega en MernCrudUsuarioFunctionalTest.java el metodo actualizarUsuarioConCorreoInvalido() utilizando Selenium WebDriver. Edita un usuario existente ingresando un correo electronico con formato invalido, intenta guardar y comprueba que el sistema rechace la actualizacion y mantenga sin cambios los datos originales en la tabla.
 
-```text
-Crea las pruebas unitarias del C:\Antigravity\pruebas\src\main\java\com\fca\calidad\unitcrud\servicio\UsuarioServicio.java Empezando por el camino feliz de createUser, usa la estructura when-thenanswer, debes usar un hash map para representar la base de datos.
-```
+5. Borrar usuario
+Agrega en MernCrudUsuarioFunctionalTest.java el metodo borrarUsuarioExistente() utilizando Selenium WebDriver. Localiza un usuario de prueba en la tabla, ejecuta la accion Delete, confirma la eliminacion en el modal y verifica que el registro desaparezca de la tabla.
 
-### Prompts de desarrollo — Casos específicos adicionales en su momento
+6. Buscar usuario en la tabla
+Agrega en MernCrudUsuarioFunctionalTest.java el metodo buscarUsuarioEnTabla() utilizando Selenium WebDriver. Localiza un usuario registrado en la tabla de https://mern-crud-mpfr.onrender.com/ y comprueba que su nombre, correo electronico, edad y genero coincidan exactamente con los datos esperados.
 
-```text
-Quiero crear un caso de prueba cuando el correo ya sea existente para el metodo createUser y si ya esta creado solo dimelo
-```
-
-```text
-Crea un caso de prueba para el metodo deletUser en donde muestres el camino feliz para verificar que se haya eliminado de manera correcta quiero que se refleje en el tamaño de la base de datos
-```
-
-### Prompt de corrección — Ajuste a exactamente 9 pruebas unitarias en `UsuarioServicioTest.java`
-
-```text
-Revisa y corrige las pruebas unitarias de mi proyecto.
-
-Archivo principal:
-src/test/java/com/fca/calidad/unitarias/unitcrud/servicio/UsuarioServicioTest.java
-
-La maestra solicita EXACTAMENTE 9 pruebas unitarias utilizando Mockito para UsuarioServicio.
-
-Las 9 pruebas obligatorias son:
-
-1. Crear un usuario - camino feliz.
-2. Crear usuario con correo que ya existe - no feliz.
-3. Borrar usuario - camino feliz.
-4. Borrar usuario que no existe - no feliz.
-5. Actualizar password - camino feliz.
-6. Actualizar password de usuario que no existe - no feliz.
-7. Buscar usuario por email.
-8. Buscar usuario por ID.
-9. Buscar todos los usuarios.
-```
-
-**Resultado aplicado:** `UsuarioServicioTest.java` quedó con exactamente **9 `@Test`**, usando `mock(IDAOUsuario.class)`, un `HashMap<Integer, Usuario>` simulando la base de datos con `when(...).thenAnswer(...)`, aserciones Hamcrest/`assertThrows` y verificaciones `verify(...)`.
-
----
-
-## 4. Desarrollo de pruebas de integración con DbUnit
-
-### Prompt de desarrollo — Creación de la clase con `DBTestCase`
-
-```text
-Crea la clase de prueba de integracion en UsuarioServicioIT.java con DBUnit y DBTestCase
-```
-
-### Prompt de corrección — Ajuste a exactamente 5 pruebas de integración en `UsuarioServicioIT.java`
-
-```text
-Corrige las pruebas de integración de mi proyecto utilizando DbUnit.
-
-Archivo:
-src/test/java/com/fca/calidad/unitarias/unitcrud/servicio/UsuarioServicioIT.java
-
-La maestra solicita EXACTAMENTE estas 5 pruebas:
-
-1. Crear un usuario.
-2. Borrar usuario.
-3. Actualizar password.
-4. Buscar usuario por email.
-5. Buscar todos los usuarios.
-
-REQUISITOS IMPORTANTES:
-- Utilizar DbUnit.
-- Las pruebas deben trabajar con la base de datos real configurada para el proyecto.
-- Utilizar los archivos XML como datasets y resultados esperados.
-- Las comparaciones deben realizarse utilizando archivos XML.
-- No sustituir las comparaciones XML por simples aserciones de listas.
-- Utilizar correctamente CLEAN_INSERT para preparar los datos.
-- Verificar los resultados esperados después de cada operación.
-- Mantener la estructura y configuración necesaria para DbUnit.
-- No agregar pruebas adicionales.
-```
-
-**Resultado aplicado:** `UsuarioServicioIT.java` extiende `DBTestCase` (DbUnit 3.0.0), configura la conexión real a MySQL (`localhost:3306/calidadSoftware2026`) conforme a `DAOUsuarioMySQL.java`, prepara los datos con `DatabaseOperation.CLEAN_INSERT` y contiene exactamente **5 `@Test`**.
-
----
-
-## 5. Comparación de archivos XML
-
-El dataset inicial `usuario_dataset.xml` se creó al iniciar las pruebas de integración; los archivos XML de resultados esperados (`usuario_despues_crear.xml`, `usuario_despues_borrar.xml`, `usuario_despues_actualizar.xml`, `usuario_buscar_email.xml` y `usuario_buscar_todos.xml`) ya se encontraban en `src/test/resources/`.
-
-La lógica de comparación contra esos archivos XML se corrigió con el **prompt de corrección de la sección 4**, aplicando:
-
-- **`crearUsuarioTest`** → prepara con `usuario_dataset.xml` y compara contra `usuario_despues_crear.xml` usando `Assertion.assertEqualsIgnoreCols(..., "Usuario", new String[] { "id" })`.
-- **`borrarUsuarioTest`** → prepara con `usuario_dataset.xml` y compara contra `usuario_despues_borrar.xml` usando `Assertion.assertEquals(...)`.
-- **`actualizarPasswordTest`** → prepara con `usuario_dataset.xml` y compara contra `usuario_despues_actualizar.xml` usando `Assertion.assertEquals(...)`.
-- **`buscarUsuarioPorEmailTest`** → prepara con `usuario_dataset.xml` y compara el objeto obtenido y la consulta SQL contra `usuario_buscar_email.xml` mediante `DefaultTable` + `createQueryTable` + `Assertion.assertEquals(...)`.
-- **`buscarTodosLosUsuariosTest`** → prepara con `usuario_dataset.xml` y compara la lista obtenida y la tabla `Usuario` contra `usuario_buscar_todos.xml` mediante `DefaultTable` + `Assertion.assertEquals(...)`.
-
----
-
-## 6. Pruebas funcionales con Selenium
-
-### Prompt de desarrollo — Flujo `'Add New User'` con Selenium 4.54
-
-```text
-usa Selenium 4.54 con ChromeDriver para probar el flujo de registro ('Add New User') en https://mern-crud-mpfr.onrender.com/. El script debe ejecutar automáticamente escenarios: Caso 1: Crea un usuario nuevo con datos válidos.
-```
-
-### Prompt de revisión y validación — Confirmación de las 6 pruebas en `MernCrudUsuarioFunctionalTest.java`
-
-```text
-Revisa las pruebas funcionales de mi proyecto.
-
-Archivo:
-src/test/java/com/fca/calidad/funcionales/MernCrudUsuarioFunctionalTest.java
-
-La maestra solicita EXACTAMENTE 6 pruebas funcionales utilizando Selenium.
-
-Las pruebas deben cubrir:
-
-1. Crear un usuario - camino feliz.
-2. Crear usuario - no feliz con correo repetido.
-3. Actualizar usuario - camino feliz.
-4. Actualizar usuario - camino no feliz por correo inválido o formato incorrecto.
-5. Borrar usuario.
-6. Buscar usuario en la tabla.
-```
-
-**Resultado aplicado:** Se verificó que `MernCrudUsuarioFunctionalTest.java` contenga exactamente **6 `@Test`**, utilice `ChromeDriver` con esperas explícitas (`WebDriverWait`), no dependa de `Thread.sleep`, apunte a `https://mern-crud-mpfr.onrender.com/` y limpie en `@AfterEach` los usuarios creados.
-
----
-
-## 7. Creación del esquema SQL
-
-### Prompt de desarrollo — Generación de `src/test/resources/schema.sql`
-
-```text
-Necesito agregar el archivo schema.sql que solicita mi maestra.
-
-Ubicación obligatoria:
-
-src/test/resources/schema.sql
-
-Instrucciones:
-
-1. Analiza DAOUsuarioMySQL.java.
-2. Identifica el nombre real de la tabla utilizada.
-3. Identifica todas las columnas y sus tipos de datos.
-4. Identifica la llave primaria y restricciones.
-5. Genera el esquema SQL correspondiente a la base de datos que utiliza el proyecto.
-6. No inventes columnas ni tablas.
-7. No incluyas datos de prueba.
-8. El archivo debe contener las instrucciones CREATE TABLE necesarias para crear el esquema.
-```
-
-**Resultado aplicado:** Se creó `src/test/resources/schema.sql` con la base `calidadSoftware2026` y la tabla `Usuario` (`id`, `nombre`, `email`, `password`), llave primaria en `id` (`AUTO_INCREMENT`) y restricción `UNIQUE` en `email`.
-
----
-
-## 8. Configuración Maven
-
-### Prompt de corrección — Actualización de `pom.xml`
-
-```text
-Revisa y corrige mi archivo pom.xml para que el proyecto Java Maven pueda compilar y ejecutar correctamente las pruebas.
-
-Necesito conservar las dependencias necesarias para:
-
-- JUnit 5.
-- Mockito.
-- Hamcrest.
-- AssertJ.
-- MySQL Connector/J.
-- DbUnit.
-- Selenium.
-
-Requisitos:
-
-1. Configura correctamente Maven Compiler.
-2. Configura Surefire para las pruebas unitarias.
-3. Configura Failsafe para las pruebas de integración cuyo nombre termina en IT.
-4. Verifica que las pruebas funcionales puedan ejecutarse.
-5. Conserva las versiones compatibles de las dependencias.
-6. No elimines dependencias que realmente utiliza el código.
-7. Evita configuraciones duplicadas.
-8. Mantén el archivo pom.xml en la raíz del repositorio.
-```
-
-**Resultado aplicado:** Se actualizó `pom.xml` con `maven-compiler-plugin` (`3.14.1`, Java 23), `maven-surefire-plugin` (`3.6.1`, configurado para pruebas unitarias `*Test.java` excluyendo `*IT.java` y `*FunctionalTest.java`), `maven-failsafe-plugin` (`3.6.1`, configurado para `*IT.java` en `integration-test` y `verify`) y el perfil `funcionales` (`mvn test -Pfuncionales` o `mvn test -Dtest=MernCrudUsuarioFunctionalTest`), sin configuraciones duplicadas.
-
----
-
-## 9. Corrección de errores
-
-### Prompt de corrección — Depuración global para conservar exactamente 20 `@Test`
-
-```text
-Realiza una revisión de todas las clases de pruebas de mi proyecto.
-
-La maestra únicamente solicita:
-
-1. UsuarioServicioTest.java: exactamente 9 pruebas unitarias.
-2. UsuarioServicioIT.java: exactamente 5 pruebas de integración.
-3. MernCrudUsuarioFunctionalTest.java: exactamente 6 pruebas funcionales.
-
-En mi proyecto también existen:
-- LoginServiceTest.java
-- AppTest.java
-
-Revisa estas clases y elimina las pruebas adicionales que no forman parte de los requisitos.
-```
-
-### Errores reales identificados y corregidos durante la actividad
-
-1. **Dependencias faltantes en `pom.xml` al inicio:** `DAOUsuarioMySQL` requería `com.mysql:mysql-connector-j` y las pruebas de integración requerían `org.dbunit:dbunit`; ambas se agregaron al `pom.xml`.
-2. **Estructura anidada del repositorio:** `pom.xml` y `src/` estaban dentro de `pruebas/` en lugar de la raíz del repositorio.
-3. **Exceso de clases y métodos `@Test`:** se eliminaron las clases `AppTest.java` y `LoginServiceTest.java` y los casos extra en `UsuarioServicioTest.java` y `UsuarioServicioIT.java`, dejando exactamente **20 `@Test`** (`9 + 5 + 6`).
-4. **Rutas y datos inconsistentes en `UsuarioServicioIT.java`:** apuntaban a una subcarpeta `expected/` inexistente y a nombres de archivo distintos; además `actualizarPasswordTest` enviaba un nombre distinto al definido en `usuario_despues_actualizar.xml`, y la comparación incluía todas las tablas del esquema en lugar de acotarse a `Usuario` (e ignorar `id` autogenerado en la inserción).
-5. **Configuración desactualizada de plugins Maven:** `maven-surefire-plugin:2.22.1` no daba soporte nativo a JUnit 6.0.3 / Java 23 y no existía configuración de `maven-failsafe-plugin` ni separación para pruebas funcionales; se actualizó `pom.xml` a `3.14.1` (Compiler) y `3.6.1` (Surefire y Failsafe).
 6. **Limitación detectada en la verificación dentro del entorno sandbox:** la descarga inicial de los nuevos plugins Maven (`3.14.1` y `3.6.1`) requiere conexión a Internet y escritura en el repositorio local `.m2`, por lo que `mvn test` / `mvn verify` deben ejecutarse desde una terminal local con acceso a red y MySQL activo (`localhost:3306`).
